@@ -70,8 +70,7 @@ class _CardsListScreenState extends State<CardsListScreen> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              // TODO 4: Load the live stream.
-              stream: null,
+              stream: CardsDb.cards.orderBy('createdAt', descending: true).snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(
@@ -85,11 +84,15 @@ class _CardsListScreenState extends State<CardsListScreen> {
                   );
                 }
 
-                // TODO 5: Convert documents to business cards.
-                final cards = <BizCard>[];
-
-                // TODO 6: Display the number of cards.
-                final countText = '';
+                final cards = snapshot.data!.docs
+    .map((doc) => BizCard.fromDoc(doc))
+    .toList();
+                if (cards.isEmpty) {
+  return const Center(
+    child: Text('אין עדיין כרטיסים. צרו את הראשון!'),
+  );
+}
+                final countText = '${cards.length} כרטיסים בענן';
 
                 return Column(
                   children: [
