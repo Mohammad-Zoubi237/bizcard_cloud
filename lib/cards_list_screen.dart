@@ -35,7 +35,36 @@ class _CardsListScreenState extends State<CardsListScreen> {
     if (yes != true) return;
 
     try {
-      // TODO 12: Delete the document from Firestore.
+      final ref = CardsDb.cards.doc(card.id);
+      final originalData = (await ref.get()).data();
+
+      if (originalData == null) return;
+
+      await ref.delete();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).clearSnackBars();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('נמחק'),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'ביטול',
+            onPressed: () async {
+              try {
+                await ref.set(originalData);
+                if (!mounted) return;
+                _showMessage('הכרטיס שוחזר');
+              } on FirebaseException catch (e) {
+                if (!mounted) return;
+                _showMessage('Firestore: ${e.code}');
+              }
+            },
+          ),
+        ),
+      );
     } on FirebaseException catch (e) {
       if (!mounted) return;
       _showMessage('Firestore: ${e.code}');
@@ -44,17 +73,13 @@ class _CardsListScreenState extends State<CardsListScreen> {
 
   void _showMessage(String text) {
     ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('הכרטיסים שלי'),
-      ),
+      appBar: AppBar(title: const Text('הכרטיסים שלי')),
       body: Column(
         children: [
           Padding(
@@ -70,28 +95,26 @@ class _CardsListScreenState extends State<CardsListScreen> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: CardsDb.cards.orderBy('createdAt', descending: true).snapshots(),
+              stream: CardsDb.cards
+                  .orderBy('createdAt', descending: true)
+                  .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text('Firestore: ${snapshot.error}'),
-                  );
+                  return Center(child: Text('Firestore: ${snapshot.error}'));
                 }
 
                 if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 final cards = snapshot.data!.docs
-    .map((doc) => BizCard.fromDoc(doc))
-    .toList();
+                    .map((doc) => BizCard.fromDoc(doc))
+                    .toList();
                 if (cards.isEmpty) {
-  return const Center(
-    child: Text('אין עדיין כרטיסים. צרו את הראשון!'),
-  );
-}
+                  return const Center(
+                    child: Text('אין עדיין כרטיסים. צרו את הראשון!'),
+                  );
+                }
                 final countText = '${cards.length} כרטיסים בענן';
 
                 return Column(
@@ -106,15 +129,16 @@ class _CardsListScreenState extends State<CardsListScreen> {
                               title: Text(card.name),
                               subtitle: Text(card.job),
                               onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => CardScreen(card: card),
-                                    ),
-                                  );
-                                },
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        CardScreen(card: card),
+                                  ),
+                                );
+                              },
                               onLongPress: () {
-                                // TODO 11: Ask to delete this card.
+                                _askDelete(card);
                               },
                             ),
                         ],
