@@ -52,9 +52,20 @@ class _FormScreenState extends State<FormScreen> {
         final data = card.toMap();
         data['createdAt'] = FieldValue.serverTimestamp();
 
-        // TODO 1: Save the document to Firestore.
-        // TODO 2: Create a card with the document ID.
-        // TODO 3: Clear the form and open the saved card.
+        final doc = await CardsDb.cards.add(data);
+final saved = card.withId(doc.id);
+
+if (!mounted) return;
+
+_showMessage('נשמר בענן');
+_clearForm();
+
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) => CardScreen(card: saved),
+  ),
+);
       } else {
         // TODO 10: Update the existing document.
       }
