@@ -106,8 +106,13 @@ class _CardsListScreenState extends State<CardsListScreen> {
                               title: Text(card.name),
                               subtitle: Text(card.job),
                               onTap: () {
-                                // TODO 7: Open the selected card.
-                              },
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => CardScreen(card: card),
+                                    ),
+                                  );
+                                },
                               onLongPress: () {
                                 // TODO 11: Ask to delete this card.
                               },
