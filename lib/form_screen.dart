@@ -9,10 +9,7 @@ import 'cards_list_screen.dart';
 class FormScreen extends StatefulWidget {
   final BizCard? editing;
 
-  const FormScreen({
-    super.key,
-    this.editing,
-  });
+  const FormScreen({super.key, this.editing});
 
   @override
   State<FormScreen> createState() => _FormScreenState();
@@ -32,7 +29,10 @@ class _FormScreenState extends State<FormScreen> {
     super.initState();
 
     if (_isEdit) {
-      // TODO 9: Fill the four controllers.
+      _name.text = widget.editing!.name;
+      _job.text = widget.editing!.job;
+      _phone.text = widget.editing!.phone;
+      _site.text = widget.editing!.site;
     }
   }
 
@@ -53,21 +53,24 @@ class _FormScreenState extends State<FormScreen> {
         data['createdAt'] = FieldValue.serverTimestamp();
 
         final doc = await CardsDb.cards.add(data);
-final saved = card.withId(doc.id);
+        final saved = card.withId(doc.id);
 
-if (!mounted) return;
+        if (!mounted) return;
 
-_showMessage('נשמר בענן');
-_clearForm();
+        _showMessage('נשמר בענן');
+        _clearForm();
 
-Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) => CardScreen(card: saved),
-  ),
-);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => CardScreen(card: saved)),
+        );
       } else {
-        // TODO 10: Update the existing document.
+        await CardsDb.cards.doc(widget.editing!.id).update(card.toMap());
+
+        if (!mounted) return;
+
+        _showMessage('הכרטיס עודכן');
+        Navigator.pop(context);
       }
     } on FirebaseException catch (e) {
       _showMessage('Firestore: ${e.code}');
@@ -77,9 +80,7 @@ Navigator.push(
   void _showMessage(String text) {
     ScaffoldMessenger.of(context).clearSnackBars();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   void _clearForm() {
@@ -102,9 +103,7 @@ Navigator.push(
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _isEdit ? 'עריכת כרטיס' : 'כרטיס ביקור',
-        ),
+        title: Text(_isEdit ? 'עריכת כרטיס' : 'כרטיס ביקור'),
         actions: [
           if (!_isEdit)
             IconButton(
@@ -172,9 +171,7 @@ Navigator.push(
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _save,
-              child: Text(
-                _isEdit ? 'שמור שינויים' : 'צור כרטיס',
-              ),
+              child: Text(_isEdit ? 'שמור שינויים' : 'צור כרטיס'),
             ),
           ],
         ),

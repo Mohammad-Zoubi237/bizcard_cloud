@@ -6,10 +6,7 @@ import 'form_screen.dart';
 class CardScreen extends StatelessWidget {
   final BizCard card;
 
-  const CardScreen({
-    super.key,
-    required this.card,
-  });
+  const CardScreen({super.key, required this.card});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +18,12 @@ class CardScreen extends StatelessWidget {
             icon: const Icon(Icons.edit),
             tooltip: 'ערוך',
             onPressed: () {
-              // TODO 8: Open FormScreen in edit mode.
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => FormScreen(editing: card),
+                ),
+              );
             },
           ),
         ],
@@ -34,10 +36,7 @@ class CardScreen extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFF6750A4),
-                Color(0xFF3D2A7A),
-              ],
+              colors: [Color(0xFF6750A4), Color(0xFF3D2A7A)],
             ),
           ),
           child: Column(
@@ -54,10 +53,7 @@ class CardScreen extends StatelessWidget {
               ),
               Text(
                 card.job,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 16),
               ),
               const SizedBox(height: 16),
               _line(Icons.phone, card.phone),
